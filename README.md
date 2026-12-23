@@ -46,11 +46,10 @@ English overview: A cross-platform delegation governance skill for Codex, Claude
 <a id="baseline"></a>
 ## 全局基线与当前交接状态
 
-本节为全仓唯一基线槽，汇总远端已推送基线、本地在途重构态、跨端安装差集、仓库布局以及已验与未验边界。
+本节为全仓唯一基线槽，汇总主线合并基线、跨端安装同步提示、仓库布局以及已验与未验边界。
 
-- **远端 Git 基线**：`main@ab49b4d`（历史稳定检查点标签 `checkpoint-2026-08-31-post-streamlining` 指向 `8e5c75a`，上游仓库为 [clearlove7818/waa-agent-delegation][repo]）。
-- **本地重构态（`在途／本地态 · 2026-12-23`）**：已完成 `R0` 只读单轮微包（含 TASK-006 第 6–8 类紧凑填槽）与单轮合并回执表单（补齐 Case 54 所需的 `Taken on faith`、`Filled in` 与 `Handoff` 渲染）、新增按需加载的 `references/multi-subagent.md`（统一 `N / K` 调度、`K = 1` 主会话让位与单轮单调用门禁、三轴解耦、`429` 熔断、单次快照、三大拓扑与非正式评估隔离）、将 Agy `/swarm` 下沉封装至 `references/platform-agy-cli.md`（含看板唤醒前缀映射至 `mandatory_reply_prefix`）、按运行时暴露接口校准 OpenCode 映射，以及补充 Case 84–86 结构回归夹具。
-- **Delta-Only 差集**：本机客户端已挂载的共享安装源与独立物理副本当前维持上一已推送基线 `ab49b4d`，待开发仓提交推送后同步追平。
+- **当前主线基线**：已通过 GitHub **`PR #1`**（`2026-12-24`）合入 [clearlove7818/waa-agent-delegation][repo] `main` 分支（基于上一基线 `main@ab49b4d` 及历史稳定检查点标签 `checkpoint-2026-08-31-post-streamlining` / `8e5c75a` 演进）。本批完成 `R0` 只读单轮微包（含 TASK-006 第 6–8 类紧凑填槽）与单轮合并回执表单（补齐 Case 54 所需的 `Taken on faith`、`Filled in` 与 `Handoff` 渲染）、新增按需加载的 `references/multi-subagent.md`（统一 `N / K` 调度、`K = 1` 主会话让位与单轮单调用门禁、三轴解耦、`429` 熔断、单次快照、三大拓扑与非正式评估隔离）、将 Agy `/swarm` 下沉封装至 `references/platform-agy-cli.md`（含看板唤醒前缀映射至 `mandatory_reply_prefix`）、按运行时暴露接口校准 OpenCode 映射，以及补充 Case 84–86 结构回归夹具。
+- **安装同步提示**：远端 `main` 更新后，经 CC Switch 及独立物理安装副本拉取主线即可完成四端同步追平。
 - **仓库文件布局（按磁盘核验）**：
   - 根目录：`SKILL.md`（共享语义唯一入口）、`README.md`（本结果母本）、`MAINTAINING.md`、`CONTRIBUTING.md`、`SECURITY.md`、`LICENSE`。
   - `references/`（共 9 份）：`protocol.md`（权威协议）、`packet-template.md`（发包渲染模板）、`multi-subagent.md`（`N >= 2` 多子代理协作）、`platform-compatibility.md`（跨端兼容总览）、`platform-codex.md`、`platform-claude-code.md`、`platform-agy-cli.md`、`platform-opencode.md`（四端按需单选其一）、`evaluation.md`（仅授权独立评估时加载）。
@@ -93,7 +92,7 @@ git switch -c restore/<name> checkpoint-2026-08-31-post-streamlining
 
 现行规则以前文为准。本节按倒序记录关键演进锚点、改动成因与当批未验边界。
 
-- **2026-12-23 · `在途／本地态`（基线 `main@ab49b4d` 之上重构）** → 引入紧凑只读 `R0` 微包（含第 6–8 类填槽）与单轮合并回执表单（补齐 Case 54 所需的 `Taken on faith`、`Filled in` 与 `Handoff` 渲染），新增按需加载的 `references/multi-subagent.md` 统一四端三轴隔离、`N / K` 与单轮单调用调度并显式隔离正式独立评估，将 Agy `/swarm` 下沉封装至 `references/platform-agy-cli.md`（含 `mandatory_reply_prefix` 映射），按运行时实际暴露接口校准 OpenCode 映射，升级 `README.md` 为 `doc-vibe-map` 单篇结果母本并补充 Case 84–86 回归夹具 → **不可回退红线**：禁止以 `R0` 弱化写入／专家／具名角色双阶段握手，禁止无用户激活自动启动 `/swarm` 或将其标为 `HARD_ISOLATED`，禁止无仓内证据写死未验平台字段名，且 `5/5` 围栏块须持续字节一致；**当批专属未验边界**：Case 84–86 与四端真机多子代理端到端前向实跑均标 `missing evidence` 留待后续真机验证，本机客户端已挂载安装副本待推送后同步追平。
+- **2026-12-24 · `PR #1`（基于 `main@ab49b4d` 合入主线）** → 引入紧凑只读 `R0` 微包（含第 6–8 类填槽）与单轮合并回执表单（补齐 Case 54 所需的 `Taken on faith`、`Filled in` 与 `Handoff` 渲染），新增按需加载的 `references/multi-subagent.md` 统一四端三轴隔离、`N / K` 与单轮单调用调度并显式隔离正式独立评估，将 Agy `/swarm` 下沉封装至 `references/platform-agy-cli.md`（含 `mandatory_reply_prefix` 映射），按运行时实际暴露接口校准 OpenCode 映射，升级 `README.md` 为 `doc-vibe-map` 单篇结果母本并补充 Case 84–86 回归夹具 → **不可回退红线**：禁止以 `R0` 弱化写入／专家／具名角色双阶段握手，禁止无用户激活自动启动 `/swarm` 或将其标为 `HARD_ISOLATED`，禁止无仓内证据写死未验平台字段名，且 `5/5` 围栏块须持续字节一致；**当批专属未验边界**：Case 84–86 与四端真机多子代理端到端前向实跑均标 `missing evidence` 留待后续真机验证。
 - **2026-08-31 · `checkpoint-2026-08-31-post-streamlining`（`8e5c75a`，含后续文档提交 `ab49b4d`）** → 清理运行时治理冗余与平台发现路径副本，固化单语义入口、四端运行时映射以及检查点回退流程 → **不可回退红线**：保留 `SKILL.md` 单一语义源与四端按需单选映射，不内置安装脚本或持久角色定义；**当批专属未验边界**：该检查点仅通过结构与文档校验，未声明新的四端模型行为前向实跑。
 
 ## 关联模块
