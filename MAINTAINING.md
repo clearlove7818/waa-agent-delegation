@@ -27,6 +27,7 @@ Keep packet and return forms in `references/protocol.md`; keep only the minimum 
 | Trigger or exclusion behavior | `SKILL.md` frontmatter description |
 | Stable delegation sequence or responsibility | `SKILL.md` |
 | Task packet, prompt, return, or failure contract | `references/protocol.md` |
+| Multi-subagent scheduling, isolation axes, and topologies | `references/multi-subagent.md` |
 | Cross-platform discovery or shared fact | `references/platform-compatibility.md` |
 | Native platform behavior | Corresponding `references/platform-*.md` |
 | Human workflow or repository explanation | `README.md` or this file |
@@ -56,7 +57,8 @@ Refresh platform claims only when they affect creation, handshake, continuation,
 
 - `SKILL.md` frontmatter, name, trigger boundary, and direct reference links are valid.
 - `agents/openai.yaml`, YAML, JSON, Python syntax, and local Markdown links validate.
-- Protocol/template fenced blocks remain byte-identical; the four failure labels and three executor types are unchanged.
+- All corresponding fenced blocks between `references/protocol.md` and `references/packet-template.md` (including the compact `R0` packet and combined single-turn return form) remain byte-identical; the four failure labels and three executor types are unchanged.
+- `README.md` satisfies `doc-vibe-map` single-mother-doc structure: one unique `<a id="baseline"></a>` anchor below `---`, the exact physical stop line, and zero code literals, file paths, URLs, commit SHAs, version numbers, or Markdown links above `---`.
 - Named agents still require current-task authorization; capability is not authorization.
 - Packets retain the identity fields, input boundary, permission boundaries, and credential floor.
 - Completion forms, evaluator-only anomaly status, ownership, and primary-agent responsibility remain intact.
