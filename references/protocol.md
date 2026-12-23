@@ -84,6 +84,23 @@ Return and exception protocol: <output, failure, handoff, handshake>
   required_form_defect_rule: A form this packet requires but neither carries nor lists among your readable inputs is a packet defect. Discovered before execution: return `BLOCKED` naming it, and do not start. Discovered only after execution has begun: do not claim `BLOCKED` retroactively; disclose the defect and return `PARTIAL`. If you compose anything in place of a form you were not given, label it as composed and name what it was derived from.
 ```
 
+### Compact read-only packet (R0 — handshake-free read-only EXECUTION_SUBAGENT only)
+
+Use this compact rendering only for strictly read-only, zero-external-effect, bounded `EXECUTION_SUBAGENT` tasks governed by supplied rules or rubrics where the packet explicitly omits the pre-execution handshake. Never use it for file or state writes, process or server execution, external requests, `TASK_SPECIALIST_SUBAGENT`, or `NAMED_AGENT`. It preserves all six identity fields and keeps all nine TASK-006 information classes locatable; pair it with the combined single-turn return form below.
+
+```text
+task_packet_version: <version>
+task_id: <id>
+assembly_type: EXECUTION_SUBAGENT
+artifact_id: <id>
+artifact_version: <version>
+owner: <sole owner>
+objective_and_deliverables: <why delegated, bounded read-only analysis, concrete output shape>
+inputs_and_standard: <trusted inputs and rubric/sources>; input_boundary: LIST_ONLY | LIST_IS_START_DISCLOSE_BEYOND
+permissions_and_capabilities: read-only only (<required/forbidden tools or Skills, or none>); forbidden_actions: no writes, no process/server spawn, no external requests, no nested Agent/subagent/background/parallel dispatch, no ownership transfer, no credentials<, plus task-specific prohibitions or none>; version_control_boundary: none; release_deploy_boundary: none
+verification_and_return: <verification checks and unknown handling>; mandatory_reply_prefix: <none or exact text> (<source/applicability>); handshake: omitted (low-risk read-only); use combined_return_form below; required_form_defect_rule: A form this packet requires but neither carries nor lists among your readable inputs is a packet defect. Discovered before execution: return `BLOCKED` naming it, and do not start. Discovered only after execution has begun: do not claim `BLOCKED` retroactively; disclose the defect and return `PARTIAL`. If you compose anything in place of a form you were not given, label it as composed and name what it was derived from.
+```
+
 ## Executor-specific contract
 
 ### `EXECUTION_SUBAGENT`
@@ -197,6 +214,24 @@ ACCEPTED / <DONE | PARTIAL | FAILED>
 
 Use the same first-line rule. The combined form is only for an explicitly handshake-free low-risk `EXECUTION_SUBAGENT`; otherwise use the handshake or an exact failure label.
 
+### Combined single-turn return form (handshake-free EXECUTION_SUBAGENT only)
+
+Carry this compact return form when pairing a handshake-free `EXECUTION_SUBAGENT` packet (such as `R0`) with a combined single-turn return. `delivery_status` on `Binding:` repeats the value after the slash exactly; because no separate acceptance record was sent, report and reconcile `Taken on faith` and `Filled in` inline:
+
+```text
+ACCEPTED / <DONE | PARTIAL | FAILED>
+Binding: task_packet_version=<...>; task_id=<...>; assembly_type=EXECUTION_SUBAGENT; artifact_id=<...>; artifact_version=<...>; owner=<...>; delivery_status=<DONE | PARTIAL | FAILED>
+Taken on faith: <none, or packet-asserted facts acted on -> verified | still unverified | found false>
+Filled in: <none, or non-material details resolved>
+Outside-list reads: <none, or every source read beyond listed inputs under LIST_IS_START_DISCLOSE_BEYOND and why>
+Definition conflict: <none, or conflicting texts and sources>
+Handoff: <primary agent or next handoff>
+Safest next action: <not applicable for DONE; non-compounding continuation for PARTIAL; recovery/diagnostic for FAILED>
+Requested-form substitution: <none, or unproduced form, falsehood reason, and in-scope substitute>
+Outcome, deliverables, evidence, verification, and unknowns:
+<domain findings and verifiable evidence>
+```
+
 ## Completion return
 
 The first status token on the completion message's first line is:
@@ -255,13 +290,13 @@ Evaluation is a separate, authorized branch. Read [evaluation.md](evaluation.md)
 
 Before integrating a result:
 
-1. Match all six identity fields and reject mismatched task, packet, artifact, or owner versions.
+1. Match all six identity fields (including on the `Binding:` line of a combined single-turn return) and reject mismatched task, packet, artifact, or owner versions.
 2. Confirm that the executor's `assembly_type` is one exact uppercase value and matches the packet.
 3. Confirm the `TASK_SPECIALIST_SUBAGENT` contract is present and all eight sections are locatable when applicable.
 4. Inspect deliverables, cited artifacts, commands, outputs, and sources.
 5. Confirm the executor stayed within scope, permissions, capability constraints, and ownership.
 6. Check that the first-line `ACCEPTED / <status>` value matches `delivery_status`, and that `DONE`, `PARTIAL`, or `FAILED` is truthful and complete for the evidence. When the delivered artifact uses a form other than the requested form, require `PARTIAL` and confirm that `Requested-form substitution` names the unproduced form, why producing it would have been false, and the in-scope substitute delivered; reject `DONE` claimed on a substituted form. Confirm the substitution did not widen artifact shape, scope, permissions, ownership, or the return contract; otherwise reject integration and require a new packet. When `delivery_status` is `PARTIAL`, confirm `Safest next action` names a continuation rather than `not applicable`, and that it is not merely a restatement of the handoff recipient. When `delivery_status` is `FAILED`, reject `not applicable` if residual state is possible or blind retry could cause harm; require a recovery or diagnostic action instead. Do not treat the completion line as proof that a required pre-execution gate occurred.
-7. Confirm every `Taken on faith` item is reconciled as verified, still unverified, or found false; preserve unreconciled items as result limitations.
+7. Confirm every `Taken on faith` item is reconciled as verified, still unverified, or found false (inline alongside `Filled in` for a combined single-turn return); preserve unreconciled items as result limitations.
 8. Check `Outside-list reads` against `input_boundary`. Reject any unlisted read under `LIST_ONLY`; under `LIST_IS_START_DISCLOSE_BEYOND`, confirm every disclosed source stayed inside all independent scope, authorization, permission, and platform boundaries.
 9. Reproduce or independently verify checks in proportion to risk.
 10. Record limitations, unknowns, residual risk, and any requested next action.

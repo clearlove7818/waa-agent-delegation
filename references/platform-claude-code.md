@@ -14,6 +14,7 @@ Keep the packet self-contained because the executor has an independent context. 
 | Required handshake | When the shared protocol requires a handshake, use one foreground delegation exchange for `ACCEPTED` or a blocked return. |
 | Continue original executor | Continue or resume the same Agent through the active native interface. If identity and context cannot be preserved, return `MISSING_CAPABILITY`. |
 | Receive results | Receive the native delegation result in the primary session and preserve the packet identity. |
+| Multi-subagent & workspace isolation | Native parallel subagent calls provide `HARD_ISOLATED` private contexts ([multi-subagent.md](multi-subagent.md)). For concurrent writers, use `PARTITIONED_SINGLE_WRITER` disjoint target locks or an exposed isolated worktree/workspace copy when available, integrated and verified by the primary agent before cleanup. |
 | Stop unsafe work | Use the active cancellation or stop control and confirm that execution stopped. |
 
 ## Runtime failures

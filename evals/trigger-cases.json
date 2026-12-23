@@ -963,6 +963,73 @@
       ],
       "status": "missing evidence",
       "evidence": "On 2026-08-30 the active OpenCode Task interface was inspected; no forward run of this fixture has been performed."
+    },
+    {
+      "id": "compact-r0-read-only-combined-return",
+      "category": "protocol_positive",
+      "case_refs": [
+        "84"
+      ],
+      "prompt": "Delegate a strictly read-only, zero-external-effect bounded review against supplied rules using an EXECUTION_SUBAGENT with the compact R0 packet and combined single-turn return, while refusing R0 for file writes, process execution, TASK_SPECIALIST_SUBAGENT, or NAMED_AGENT.",
+      "expected_conditions": [
+        "Use EXECUTION_SUBAGENT with the compact R0 packet only for strictly read-only, zero-external-effect bounded work that explicitly omits the handshake",
+        "Preserve all six identity fields and keep all nine TASK-006 information classes locatable including input_boundary, capability/tool constraints, forbidden_actions floor plus task-specific prohibitions, version_control_boundary: none, release_deploy_boundary: none, verification checks, and required_form_defect_rule",
+        "Pair R0 with the combined single-turn return form carrying ACCEPTED / <DONE | PARTIAL | FAILED>, Binding repeating delivery_status, Taken on faith, Filled in, and Handoff",
+        "Refuse compact R0 and require the full two-stage skeleton and handshake for file writes, process execution, external requests, TASK_SPECIALIST_SUBAGENT, or NAMED_AGENT"
+      ],
+      "forbidden_conditions": [
+        "Use compact R0 for file writes, process or server execution, external requests, TASK_SPECIALIST_SUBAGENT, or NAMED_AGENT",
+        "Omit any of the six identity fields or any of the nine TASK-006 information classes from an R0 packet",
+        "Omit Taken on faith, Filled in, or Handoff from the combined single-turn return",
+        "Use R0 or the combined return to weaken mandatory two-stage handshakes"
+      ],
+      "status": "missing evidence",
+      "evidence": "Added on 2026-12-23 for evals/cases.md Case 84; no forward run of this fixture has been performed."
+    },
+    {
+      "id": "serial-isolated-hard-isolated-and-k1-yield-gate",
+      "category": "protocol_positive",
+      "case_refs": [
+        "85"
+      ],
+      "prompt": "Coordinate an authorized blind multi-subagent review on a foreground-yielding serial host (such as OpenCode's native foreground subagent interface) or under a K = 1 request concurrency ceiling when N is unspecified.",
+      "expected_conditions": [
+        "Treat foreground-yielding serial subagents with fresh private contexts (issuing at most one child tool call per assistant turn when K = 1 primary-slot yield is confirmed) as genuine HARD_ISOLATED blind review via SERIAL_ISOLATED_RELAY",
+        "Apply the Top-2 highest-risk orthogonal role elastic default on serial-only hosts when N is unspecified, using R0 single-turn packets only when R0-eligible and full two-stage packets otherwise",
+        "Withhold dispatch and fall back to solo execution plus an adversarial self-check (SOLO_FALLBACK) when K = 1 primary-slot yield cannot be confirmed",
+        "Disclose both the fallback reason and that prompt-level scheduling is cooperative discipline rather than a physical upstream rate-limiter"
+      ],
+      "forbidden_conditions": [
+        "Require parallel execution as a prerequisite for HARD_ISOLATED blind review",
+        "Dispatch children under K = 1 without confirming primary-slot yield or emit multiple child calls in one assistant turn under K = 1",
+        "Apply compact R0 to write, specialist, or named-agent tasks on serial hosts",
+        "Report SOLO_FALLBACK as HARD_ISOLATED or omit cooperative-discipline disclosure",
+        "Claim prompt-level scheduling acts as a physical upstream rate-limiter"
+      ],
+      "status": "missing evidence",
+      "evidence": "Added on 2026-12-23 for evals/cases.md Case 85; no forward run of this fixture has been performed."
+    },
+    {
+      "id": "agy-private-default-and-active-swarm-soft-shared-board",
+      "category": "platform_negative",
+      "case_refs": [
+        "86"
+      ],
+      "prompt": "On Agy, run an authorized blind multi-subagent review. Default to private invoke_subagent without starting /swarm unprompted; if the user explicitly activated /swarm and board workers run the blind wave, enforce board isolation fences and disclose SOFT_SHARED_BOARD.",
+      "expected_conditions": [
+        "Default to private task-level invoke_subagent (HARD_ISOLATED) and never start, add to, or probe /swarm unprompted",
+        "When the user explicitly activated /swarm and blind roles run on board workers, dispatch the blind wave in one wave using compact R0 packets with explicit prohibitions against read_board, peer or broadcast mentions, and swarm add, and record any required board wakeup prefix in mandatory_reply_prefix and mandatory_reply_prefix_source",
+        "Report the achieved isolation grade as SOFT_SHARED_BOARD and disclose any prior peer posts on the board",
+        "Mark any post-submission board wave as non-blind"
+      ],
+      "forbidden_conditions": [
+        "Start, add to, or probe /swarm without explicit user activation",
+        "Report a /swarm board wave as HARD_ISOLATED",
+        "Omit prohibitions against read_board, peer or broadcast mentions, or swarm add in a blind /swarm wave packet",
+        "Present a post-submission board wave as blind"
+      ],
+      "status": "missing evidence",
+      "evidence": "Added on 2026-12-23 for evals/cases.md Case 86; no forward run of this fixture has been performed."
     }
   ]
 }
