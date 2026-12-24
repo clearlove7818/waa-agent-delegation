@@ -79,9 +79,11 @@ Acceptance and verification: <quality and checks>
 Return and exception protocol: <output, failure, handoff, handshake>
   mandatory_reply_prefix: <none or exact text>
   mandatory_reply_prefix_source: <not applicable or governing source and executor applicability>
+  pre_execution_failure_labels: BLOCKED (missing input or conflicting contract) | MISSING_CAPABILITY (required capability absent/unreliable) | CAPABILITY_OUT_OF_SCOPE (outside Rules or task authorization) | PLATFORM_PERMISSION_BLOCKED (policy/sandbox/approval block)
   completion_return_form: <carried verbatim in this packet, or this protocol listed among the executor's inputs>
   acceptance_record_form: <carried verbatim in this packet, or this protocol listed among the executor's inputs; not applicable only when this packet permits the handshake to be omitted>
-  required_form_defect_rule: A form this packet requires but neither carries nor lists among your readable inputs is a packet defect. Discovered before execution: return `BLOCKED` naming it, and do not start. Discovered only after execution has begun: do not claim `BLOCKED` retroactively; disclose the defect and return `PARTIAL`. If you compose anything in place of a form you were not given, label it as composed and name what it was derived from.
+  blocked_return_form: <carried verbatim in this packet, or this protocol listed among the executor's inputs>
+  required_form_defect_rule: A form this packet requires but neither carries nor lists among your readable inputs is a packet defect. Discovered before execution: return `BLOCKED` naming it, and do not start. If `blocked_return_form` itself is missing on a pre-execution stop, do not recurse — emit the exact root-cause label on line 1 (after any applicable mandatory prefix) and state Reason, Impact, Needed, and Handoff in plain prose. Discovered only after execution has begun: do not claim `BLOCKED` retroactively; disclose the defect and return `PARTIAL`. If you compose anything in place of a form you were not given, label it as composed and name what it was derived from.
 ```
 
 ### Compact read-only packet (R0 — handshake-free read-only EXECUTION_SUBAGENT only)
@@ -98,7 +100,7 @@ owner: <sole owner>
 objective_and_deliverables: <why delegated, bounded read-only analysis, concrete output shape>
 inputs_and_standard: <trusted inputs and rubric/sources>; input_boundary: LIST_ONLY | LIST_IS_START_DISCLOSE_BEYOND
 permissions_and_capabilities: read-only only (<required/forbidden tools or Skills, or none>); forbidden_actions: no writes, no process/server spawn, no external requests, no nested Agent/subagent/background/parallel dispatch, no ownership transfer, no credentials<, plus task-specific prohibitions or none>; version_control_boundary: none; release_deploy_boundary: none
-verification_and_return: <verification checks and unknown handling>; mandatory_reply_prefix: <none or exact text> (<source/applicability>); handshake: omitted (low-risk read-only); use combined_return_form below; required_form_defect_rule: A form this packet requires but neither carries nor lists among your readable inputs is a packet defect. Discovered before execution: return `BLOCKED` naming it, and do not start. Discovered only after execution has begun: do not claim `BLOCKED` retroactively; disclose the defect and return `PARTIAL`. If you compose anything in place of a form you were not given, label it as composed and name what it was derived from.
+verification_and_return: <verification checks and unknown handling>; mandatory_reply_prefix: <none or exact text> (<source/applicability>); handshake: omitted (low-risk read-only); pre_execution_failure_labels: BLOCKED (missing input/conflicting contract) | MISSING_CAPABILITY (absent/unreliable capability) | CAPABILITY_OUT_OF_SCOPE (outside Rules/task authorization) | PLATFORM_PERMISSION_BLOCKED (policy/sandbox/approval block); use combined_return_form (or blocked_return_form before execution) below or in listed protocol.md; required_form_defect_rule: A form this packet requires but neither carries nor lists among your readable inputs is a packet defect. Discovered before execution: return `BLOCKED` naming it, and do not start. If `blocked_return_form` itself is missing on a pre-execution stop, do not recurse — emit the exact root-cause label on line 1 (after any applicable mandatory prefix) and state Reason, Impact, Needed, and Handoff in plain prose. Discovered only after execution has begun: do not claim `BLOCKED` retroactively; disclose the defect and return `PARTIAL`. If you compose anything in place of a form you were not given, label it as composed and name what it was derived from.
 ```
 
 ## Executor-specific contract
@@ -189,18 +191,18 @@ Pending platform approval: <none or specific approval>
 
 `ACCEPTED` is the first status token on the first line, subject only to an applicable mandatory prefix.
 
-Blocked form preserves both handshake disposition and root cause. The exact root-cause label must be the first status token on the message's first line:
+Blocked form preserves both handshake disposition (when applicable) and root cause for any pre-execution stop, including a handshake-free packet that stops before execution. Carry it verbatim in the packet whenever `references/protocol.md` is not listed among the executor's readable inputs. Check packet consistency, required forms, capabilities, and permissions before reading task inputs or starting work; on a pre-execution stop, perform zero task reads or actions and place the exact root-cause label as the first status token on the message's first line, immediately after any applicable mandatory reply prefix (with no preamble, separator, or markup, and without collapsing the last three labels into `BLOCKED`):
 
 ```text
 <BLOCKED | MISSING_CAPABILITY | CAPABILITY_OUT_OF_SCOPE | PLATFORM_PERMISSION_BLOCKED>
-Handshake: BLOCKED
+Handshake: <BLOCKED, or not applicable when handshake was omitted; never use retroactively after Stage-1 ACCEPTED — return ACCEPTED / FAILED via completion_return_form naming the exact root-cause label in Outcome>
 Reason: <missing input, contract conflict, capability gap, scope limit, or platform barrier>
 Impact: <reliability effect and safe completed portion>
 Needed: <minimum information, evidence, authority, capability, or platform change>
 Handoff: <primary agent or specified recipient>
 ```
 
-The blocked form uses the same first-line rule as failure returns. `ACCEPTED` proves understanding of the packet version only; material ambiguity or boundary change requires `BLOCKED` and a new packet.
+The blocked form uses the same first-line rule as failure returns. If a defective packet triggers a pre-execution stop while omitting `Blocked form` itself, do not recurse — emit the exact root-cause label on line 1 (after any applicable mandatory reply prefix) and state Reason, Impact, Needed, and Handoff in plain prose without composing an unlabeled schema. `ACCEPTED` proves understanding of the packet version only; material ambiguity or boundary change requires `BLOCKED` and a new packet.
 
 ## Combined single-turn return
 
@@ -224,7 +226,7 @@ Binding: task_packet_version=<...>; task_id=<...>; assembly_type=EXECUTION_SUBAG
 Taken on faith: <none, or packet-asserted facts acted on -> verified | still unverified | found false>
 Filled in: <none, or non-material details resolved>
 Outside-list reads: <none, or every source read beyond listed inputs under LIST_IS_START_DISCLOSE_BEYOND and why>
-Definition conflict: <none, or conflicting texts and sources>
+Definition conflict: <none, or quote conflicting resident-definition text vs governing-protocol text with sources; do not resolve>
 Handoff: <primary agent or next handoff>
 Safest next action: <not applicable for DONE; non-compounding continuation for PARTIAL; recovery/diagnostic for FAILED>
 Requested-form substitution: <none, or unproduced form, falsehood reason, and in-scope substitute>
@@ -265,7 +267,7 @@ Safest next action: <for PARTIAL, the continuation that will not compound the pa
 Requested-form substitution: <none, or the requested form not produced; why producing it would have been false; the in-scope substitute actually delivered>
 ```
 
-Use `DONE` only when the minimum deliverable is complete and evidenced. `PARTIAL` discloses completed and unfinished work, impact, evidence, unknowns, handoff, and a safe next action. `FAILED` discloses cause, attempted scope, evidence, and residual-state uncertainty; add recovery or diagnostics when needed. Delivery states do not replace pre-execution failure labels. A false requested form is `PARTIAL` only after execution begins and only when the substitute stays within the packet boundary; otherwise return `BLOCKED` or do not produce it.
+Use `DONE` only when the minimum deliverable is complete and evidenced. `PARTIAL` discloses completed and unfinished work, impact, evidence, unknowns, handoff, and a safe next action. `FAILED` discloses cause, attempted scope, evidence, and residual-state uncertainty; add recovery or diagnostics when needed. Delivery states do not replace pre-execution failure labels. Once Stage-1 ACCEPTED has bound the executor, do not claim Handshake: BLOCKED retroactively if a Stage-2 continuation or gate fails before Stage-2 work starts (for example, an unreadable release notice or a newly discovered capability or permission barrier). Return ACCEPTED / FAILED (or ACCEPTED / PARTIAL when earlier in-scope deliverables were already verified) using the completion-return form, naming the exact root-cause failure label in Outcome, reconciling Stage-1 Taken on faith items, and giving a non-compounding Safest next action. A false requested form is `PARTIAL` only after execution begins and only when the substitute stays within the packet boundary; otherwise return `BLOCKED` or do not produce it.
 
 ## Failure returns
 
@@ -279,6 +281,8 @@ Choose one exact uppercase root-cause label and put it as the first status token
 | Platform policy, sandbox, or approval state prevents execution | `PLATFORM_PERMISSION_BLOCKED` |
 
 Do not collapse the last three conditions into generic `BLOCKED`, and do not add new failure states.
+
+Check packet consistency, required forms, capabilities, and permissions before reading task inputs or starting work, performing zero task reads or actions on a pre-execution stop. Carry `Blocked form` in the packet whenever `references/protocol.md` is not listed among the executor's readable inputs; if a defective packet triggers a pre-execution stop while omitting `Blocked form` itself, do not recurse — emit the exact root-cause label on line 1 (after any applicable mandatory reply prefix) and state Reason, Impact, Needed, and Handoff in plain prose without composing an unlabeled schema.
 
 `RECORD_CONTRACT_ANOMALY` is not a fifth root-cause label and does not belong in the table above. It is an evaluation-record status that reports a broken record contract rather than a cause of failed execution, and it is available only to an authorized evaluator after a record exists or a write has been attempted. It occupies the same first-line position under the same mandatory-prefix and purity rules.
 

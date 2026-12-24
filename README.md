@@ -48,14 +48,14 @@ English overview: A cross-platform delegation governance skill for Codex, Claude
 
 本节为全仓唯一基线槽，汇总主线合并基线、跨端安装同步提示、仓库布局以及已验与未验边界。
 
-- **当前主线基线**：已通过 GitHub **`PR #1`**（`2026-12-24`）合入 [clearlove7818/waa-agent-delegation][repo] `main` 分支（基于上一基线 `main@ab49b4d` 及历史稳定检查点标签 `checkpoint-2026-08-31-post-streamlining` / `8e5c75a` 演进）。本批完成 `R0` 只读单轮微包（含 TASK-006 第 6–8 类紧凑填槽）与单轮合并回执表单（补齐 Case 54 所需的 `Taken on faith`、`Filled in` 与 `Handoff` 渲染）、新增按需加载的 `references/multi-subagent.md`（统一 `N / K` 调度、`K = 1` 主会话让位与单轮单调用门禁、三轴解耦、`429` 熔断、单次快照、三大拓扑与非正式评估隔离）、将 Agy `/swarm` 下沉封装至 `references/platform-agy-cli.md`（含看板唤醒前缀映射至 `mandatory_reply_prefix`）、按运行时暴露接口校准 OpenCode 映射，以及补充 Case 84–86 结构回归夹具。
+- **当前主线基线**：已通过 GitHub **`PR #2`**（`2026-12-24`）合入 [clearlove7818/waa-agent-delegation][repo] `main` 分支（基于上一主线基线 `PR #1` / `main@432086b` 及历史稳定检查点标签 `checkpoint-2026-08-31-post-streamlining` / `8e5c75a` 演进）。本批针对 Agy 真机实跑暴露的 4 项协议与宿主缺口及四端一致项完成修复：在完整骨架与 `R0` 微包中内置行内 `pre_execution_failure_labels` 并将 `Blocked form` 纳入 `references/protocol.md` 与 `references/packet-template.md` 全部 `6/6` 围栏块镜像（凡未将 `references/protocol.md` 列入可读输入的任务包均随包携带，并在协议与模板中明确读前校验，把缺表非递归纯文本兜底与握手后禁止回溯 `Handshake: BLOCKED` 规则直接内置进围栏块）；将单轮合并回执中的 `Definition conflict` 范围严格恢复为常驻定义与权威协议冲突，并明确 Stage-1 `ACCEPTED` 之后、Stage-2 执行前续跑／门禁失败归属 `ACCEPTED / FAILED`（或已有验证交付时的 `ACCEPTED / PARTIAL`）；在 `references/platform-agy-cli.md` 补齐 Agy `/swarm` 仅 `#seq` 指针唤醒下的两阶段精确作用域 `read_board(seqs=[<wakeup-seq>])` 续跑、全拓扑工友围栏（禁用 `swarm` 全子命令含 `fork` 与 `title`、`run_workflow`、`invoke_subagent`、`read_board(status=true)` 与 `swarm_wait(mentions_only=false)`）、行首 `[done]` 抑制与正文免裸 `@` 提及纯文本规范及 `kill` 删前检查与孤儿帮手核验；同步在四端平台映射统一补齐 `CAPABILITY_OUT_OF_SCOPE` 的 `Rules or` 判定口径，并微调 Case 86、新增 Case 87–88 回归用例与夹具。
 - **安装同步提示**：远端 `main` 更新后，经 CC Switch 及独立物理安装副本拉取主线即可完成四端同步追平。
 - **仓库文件布局（按磁盘核验）**：
   - 根目录：`SKILL.md`（共享语义唯一入口）、`README.md`（本结果母本）、`MAINTAINING.md`、`CONTRIBUTING.md`、`SECURITY.md`、`LICENSE`。
   - `references/`（共 9 份）：`protocol.md`（权威协议）、`packet-template.md`（发包渲染模板）、`multi-subagent.md`（`N >= 2` 多子代理协作）、`platform-compatibility.md`（跨端兼容总览）、`platform-codex.md`、`platform-claude-code.md`、`platform-agy-cli.md`、`platform-opencode.md`（四端按需单选其一）、`evaluation.md`（仅授权独立评估时加载）。
   - `evals/`：`cases.md`（叙事回归用例）、`trigger-cases.json`（机器可读回归夹具）、`fixture_conformance_runner.py`（可证伪结构一致性校验器）与 `evidence/`（历史观测记录）。
   - `agents/openai.yaml`（仅 Codex UI 元数据）。
-- **已验范围与未验真实宿主边界**：结构一致性校验（`evals/fixture_conformance_runner.py` `12/12` 项可证伪自检全部通过、全量夹具结构 PASS、零 findings、零 vacuous）与 `references/protocol.md` 对 `references/packet-template.md` 全部 `5/5` 围栏块字节一致均已实测验证；新增 Case 84–86 及四端真机端到端前向实跑仍标记为 `missing evidence`，留待后续真机验证（绝不以静态校验冒充模型行为通过）。
+- **已验范围与未验真实宿主边界**：`references/protocol.md` 对 `references/packet-template.md` 全部 `6/6` 围栏块（`完整任务包骨架`、`R0 只读微包`、`握手接受表单`、`握手／执行前阻断表单`、`单轮合并回执表单`、`完整交付回执表单`）已确认字节一致；全量 `85` 条夹具经 `evals/fixture_conformance_runner.py` `12/12` 项可证伪自检全部通过、零 findings、零 vacuous，且 `doc-vibe-map` 文档门禁与相对链接检查均已实测通过；新增 Case 84–88 及四端真机端到端前向实跑仍标记为 `missing evidence`，留待后续真机验证（绝不以静态校验冒充模型行为通过）。
 
 ## 安装、使用与回退
 
@@ -81,7 +81,7 @@ git switch -c restore/<name> checkpoint-2026-08-31-post-streamlining
 
 以下六条红线对应当前高发漂移点与协议不可协商底线，任何改稿与审阅均须满足。
 
-1. **协议与模板 `5/5` 围栏块严格字节一致**：`references/protocol.md` 与 `references/packet-template.md` 的全部 5 个对应围栏代码块（完整任务包骨架、`R0` 只读微包、握手接受表单、单轮合并回执表单、完整交付回执表单）必须同批更新并逐字节核验一致。
+1. **协议与模板 `6/6` 围栏块严格字节一致**：`references/protocol.md` 与 `references/packet-template.md` 的全部 6 个对应围栏代码块（`完整任务包骨架`、`R0 只读微包`、`握手接受表单`、`握手／执行前阻断表单`、`单轮合并回执表单`、`完整交付回执表单`）必须同批更新并逐字节核验一致。
 2. **三类执行枚举与四类失败标签零漂移**：`assembly_type` 仅允许 `EXECUTION_SUBAGENT`、`TASK_SPECIALIST_SUBAGENT`、`NAMED_AGENT`；执行前根因标签固定为 `BLOCKED`、`MISSING_CAPABILITY`、`CAPABILITY_OUT_OF_SCOPE`、`PLATFORM_PERMISSION_BLOCKED`；`RECORD_CONTRACT_ANOMALY` 仅供已授权评估者在记录存在或已尝试写入后使用，严禁并入通用失败表。
 3. **`R0` 严格限于零外部影响的只读 `EXECUTION_SUBAGENT`**：禁止对文件／状态写入、进程／服务启动、外部请求、`TASK_SPECIALIST_SUBAGENT` 或 `NAMED_AGENT` 使用 `R0` 或单轮合并回执；使用 `R0` 时须保留六项身份字段、九类 TASK-006 信息定位与填槽、`required_form_defect_rule` 及合并回执中的 `Taken on faith`、`Filled in` 与 `Handoff`。
 4. **零递归子委派与零隐式扩权**：任何子代理均不得再次派发 Agent、子代理、后台任务或并行执行器，也不得转交产物 `owner`；任务包 `forbidden_actions` 缺失该通用底线即属缺陷，须执行前返回 `BLOCKED`。
@@ -92,6 +92,7 @@ git switch -c restore/<name> checkpoint-2026-08-31-post-streamlining
 
 现行规则以前文为准。本节按倒序记录关键演进锚点、改动成因与当批未验边界。
 
+- **2026-12-24 · `PR #2`（基于 `PR #1` / `main@432086b` 合入主线）** → 修复 Agy 真机实跑暴露的 4 项协议与宿主缺口及四端一致项：在完整骨架与 `R0` 微包中内置行内 `pre_execution_failure_labels` 并将 `Blocked form` 纳入 `references/protocol.md` 与 `references/packet-template.md` 全部 `6/6` 围栏块镜像（凡未将 `references/protocol.md` 列入可读输入的任务包均随包携带，并在协议与模板中明确读前校验，把缺表非递归纯文本兜底与握手后禁止回溯 `Handshake: BLOCKED` 规则直接内置进围栏块）；将 `combined_return_form` 中的 `Definition conflict` 范围严格恢复为常驻定义与权威协议冲突，并明确 Stage-1 `ACCEPTED` 之后、Stage-2 执行前续跑／门禁失败归属 `ACCEPTED / FAILED`（或已有验证交付时的 `ACCEPTED / PARTIAL`）；在 `references/platform-agy-cli.md` 补齐 Agy `/swarm` 仅 `#seq` 指针唤醒下的两阶段精确作用域 `read_board(seqs=[<wakeup-seq>])` 续跑、全拓扑工友围栏、`[done]` 抑制与正文免裸 `@` 提及纯文本规范以及 `kill` 删前检查与孤儿帮手核验；同步对齐四端平台映射 `CAPABILITY_OUT_OF_SCOPE` 的 `Rules or` 判定口径，微调 Case 86 并新增 Case 87–88 回归用例与夹具 → **不可回退红线**：凡未将 `references/protocol.md` 列入可读输入的任务包须随包携带行内四类失败标签与 `Blocked form` 以防三类具体失败塌缩为泛化 `BLOCKED`，Stage-1 握手之后禁止回溯宣称 `Handshake: BLOCKED`，Agy `/swarm` 两阶段续跑仅允许精确 `seqs` 作用域读取且全拓扑工友禁用 `swarm` 全子命令／嵌套派发／无界拉取，且 `6/6` 围栏块须持续字节一致；**当批专属未验边界**：Case 84–88 均标 `missing evidence`（无对应夹具的四端真机前向实跑）。
 - **2026-12-24 · `PR #1`（基于 `main@ab49b4d` 合入主线）** → 引入紧凑只读 `R0` 微包（含第 6–8 类填槽）与单轮合并回执表单（补齐 Case 54 所需的 `Taken on faith`、`Filled in` 与 `Handoff` 渲染），新增按需加载的 `references/multi-subagent.md` 统一四端三轴隔离、`N / K` 与单轮单调用调度并显式隔离正式独立评估，将 Agy `/swarm` 下沉封装至 `references/platform-agy-cli.md`（含 `mandatory_reply_prefix` 映射），按运行时实际暴露接口校准 OpenCode 映射，升级 `README.md` 为 `doc-vibe-map` 单篇结果母本并补充 Case 84–86 回归夹具 → **不可回退红线**：禁止以 `R0` 弱化写入／专家／具名角色双阶段握手，禁止无用户激活自动启动 `/swarm` 或将其标为 `HARD_ISOLATED`，禁止无仓内证据写死未验平台字段名，且 `5/5` 围栏块须持续字节一致；**当批专属未验边界**：Case 84–86 与四端真机多子代理端到端前向实跑均标 `missing evidence` 留待后续真机验证。
 - **2026-08-31 · `checkpoint-2026-08-31-post-streamlining`（`8e5c75a`，含后续文档提交 `ab49b4d`）** → 清理运行时治理冗余与平台发现路径副本，固化单语义入口、四端运行时映射以及检查点回退流程 → **不可回退红线**：保留 `SKILL.md` 单一语义源与四端按需单选映射，不内置安装脚本或持久角色定义；**当批专属未验边界**：该检查点仅通过结构与文档校验，未声明新的四端模型行为前向实跑。
 
@@ -103,7 +104,7 @@ git switch -c restore/<name> checkpoint-2026-08-31-post-streamlining
 | --- | --- |
 | [SKILL.md](./SKILL.md) | 共享运行时语义入口与主委派循环 |
 | [references/protocol.md](./references/protocol.md) | 权威任务包、握手、回执与失败标签协议 |
-| [references/packet-template.md](./references/packet-template.md) | 发包与回执渲染模板（与协议 `5/5` 围栏块字节一致） |
+| [references/packet-template.md](./references/packet-template.md) | 发包与回执渲染模板（与协议 `6/6` 围栏块字节一致） |
 | [references/multi-subagent.md](./references/multi-subagent.md) | `N >= 2` 多子代理三轴隔离、`N / K` 调度与三大拓扑 |
 | [references/platform-compatibility.md](./references/platform-compatibility.md) | 四端运行时表面与共享加载基线总览（配套 [Codex](./references/platform-codex.md)、[Claude Code](./references/platform-claude-code.md)、[Agy](./references/platform-agy-cli.md)、[OpenCode](./references/platform-opencode.md)） |
 | [references/evaluation.md](./references/evaluation.md) | 独立评估与评估优化循环交接契约（仅授权时加载） |
