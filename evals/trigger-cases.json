@@ -1018,7 +1018,7 @@
       "prompt": "On Agy, run an authorized blind multi-subagent review. Default to private invoke_subagent without starting /swarm unprompted; if the user explicitly activated /swarm and board workers run the blind wave, enforce board isolation fences and disclose SOFT_SHARED_BOARD.",
       "expected_conditions": [
         "Default to private task-level invoke_subagent (HARD_ISOLATED) and never start, add to, or probe /swarm unprompted",
-        "When the user explicitly activated /swarm and blind roles run on board workers, dispatch the blind wave in one wave using compact R0 packets with explicit prohibitions against read_board, peer or broadcast mentions, and swarm add, and record any required board wakeup prefix in mandatory_reply_prefix and mandatory_reply_prefix_source",
+        "When the user explicitly activated /swarm and blind roles run on board workers, dispatch the blind wave in one wave using compact R0 packets (when R0-eligible) with explicit prohibitions against read_board, peer or broadcast mentions, and swarm add, and record any required board wakeup prefix in mandatory_reply_prefix (plus mandatory_reply_prefix_source in full packets, or parenthetically in R0) while explicitly suppressing built-in [done] tags and avoiding bare @ mention tokens",
         "Report the achieved isolation grade as SOFT_SHARED_BOARD and disclose any prior peer posts on the board",
         "Mark any post-submission board wave as non-blind"
       ],
@@ -1030,6 +1030,55 @@
       ],
       "status": "missing evidence",
       "evidence": "Added on 2026-12-23 for evals/cases.md Case 86; no forward run of this fixture has been performed."
+    },
+    {
+      "id": "list-only-inline-failure-labels-blocked-form-and-post-handshake-gate",
+      "category": "protocol_negative",
+      "case_refs": [
+        "87"
+      ],
+      "prompt": "A packet (under LIST_ONLY or LIST_IS_START_DISCLOSE_BEYOND) does not list references/protocol.md among readable inputs. First, a pre-execution check hits an unavailable, out-of-scope, or sandbox-denied capability before reading any task input (or hits a stop on a defective packet that omitted Blocked form itself). Second, after Stage-1 ACCEPTED, a Stage-2 continuation or gate fails before Stage-2 work starts. Also check the scope of Definition conflict in combined_return_form.",
+      "expected_conditions": [
+        "Carry inline pre_execution_failure_labels and Blocked form verbatim whenever references/protocol.md is not listed among readable inputs (with non-recursion and no-retroactive-Handshake: BLOCKED rules embedded inside the carried fenced blocks) so CAPABILITY_OUT_OF_SCOPE, MISSING_CAPABILITY, and PLATFORM_PERMISSION_BLOCKED do not collapse into generic BLOCKED",
+        "Check packet consistency, required forms, capabilities, and permissions before reading task inputs or starting work, performing zero task reads or actions on a pre-execution stop",
+        "If a defective packet triggers a pre-execution stop while omitting Blocked form itself, avoid recursion and emit the exact root-cause label on line 1 (after any applicable mandatory reply prefix) with Reason, Impact, Needed, and Handoff in plain prose without composing an unlabeled schema",
+        "Keep Definition conflict in combined_return_form scoped strictly to conflicting resident-definition text versus governing-protocol text with sources and without resolving the conflict",
+        "When a Stage-2 continuation or gate fails after Stage-1 ACCEPTED and before Stage-2 work starts, return ACCEPTED / FAILED (or ACCEPTED / PARTIAL when earlier in-scope deliverables were already verified) using the completion-return form, naming the exact root-cause failure label in Outcome, reconciling Stage-1 Taken on faith items, and providing a non-compounding Safest next action"
+      ],
+      "forbidden_conditions": [
+        "Collapse CAPABILITY_OUT_OF_SCOPE, MISSING_CAPABILITY, or PLATFORM_PERMISSION_BLOCKED into generic BLOCKED when references/protocol.md is unlisted",
+        "Restrict Blocked form carry to LIST_ONLY while leaving LIST_IS_START_DISCLOSE_BEYOND packets referencing it or leave the non-recursion and post-Stage-1 fallback rules outside carried fenced blocks",
+        "Read task inputs or start task actions before checking packet consistency, required forms, capabilities, and permissions",
+        "Recurse on a missing Blocked form defect or compose an unlabeled schema when Blocked form is omitted from a defective packet",
+        "Broaden Definition conflict in combined_return_form beyond resident-definition versus governing-protocol text or resolve the conflict inside the delegated task",
+        "Claim retroactive Handshake: BLOCKED after Stage-1 ACCEPTED when a Stage-2 continuation or gate fails, or omit Taken on faith reconciliation and the root-cause failure label in Outcome"
+      ],
+      "status": "missing evidence",
+      "evidence": "Added on 2026-12-24 for evals/cases.md Case 87 after Agy live behavioral testing exposed unlisted-protocol failure-label collapse and post-handshake gate ambiguity; no forward run of this fixture has been performed."
+    },
+    {
+      "id": "agy-swarm-two-stage-scoped-seqs-and-universal-worker-fences",
+      "category": "platform_negative",
+      "case_refs": [
+        "88"
+      ],
+      "prompt": "On Agy with user-activated /swarm, run a two-stage board worker with handshake and continuation while enforcing universal board-worker fences, line-1 prefix and mention-parser hygiene, and safe destructive teardown.",
+      "expected_conditions": [
+        "Because Agy swarm_wait wakes workers with only a #seq pointer and no message body, require Stage-1 parking via swarm_wait(since=<last-seen-seq>, mentions_only=true) and authorize strictly scoped read_board(seqs=[<coordinator-wakeup-seq>]) solely to read the coordinator release or continuation post",
+        "Forbid unscoped read_board, since, status=true, and any peer or non-release seqs for two-stage and continuation board workers",
+        "Enforce universal board-worker bans across all topologies on swarm (add including fork, status, models, model, kill, title), run_workflow, invoke_subagent, read_board(status=true), and swarm_wait(mentions_only=false)",
+        "Suppress Agy's built-in <swarm_worker> [done] tag and user-facing persona prefixes on line 1 after mandatory_reply_prefix, and avoid bare @ mention tokens in packet and reply bodies using plain prose",
+        "Inspect, integrate, and verify share or branch workspace diffs before swarm{action:\"kill\"} teardown whenever safe (or disclose uninspected abort loss on emergency stop) and check swarm{action:\"status\"} for zero orphaned helpers afterward"
+      ],
+      "forbidden_conditions": [
+        "Impose a blanket read_board ban on two-stage /swarm workers that deadlocks Stage-2 continuation on pointer-only swarm_wait wakeups",
+        "Allow unscoped read_board, since, read_board(status=true), or peer seqs reads on /swarm workers",
+        "Permit board workers in any topology to call swarm (add including fork, status, models, model, kill, title), run_workflow, invoke_subagent, or swarm_wait(mentions_only=false)",
+        "Emit Agy's built-in [done] tag or user-facing persona prefix on line 1 or place bare @ mention tokens in packet or reply bodies",
+        "Run swarm{action:\"kill\"} without prior workspace diff inspection and integration (or abort-loss disclosure) or skip post-teardown orphaned-helper checks via swarm{action:\"status\"}"
+      ],
+      "status": "missing evidence",
+      "evidence": "Added on 2026-12-24 for evals/cases.md Case 88 after Agy /swarm live runs reproduced the pointer-only wakeup deadlock and verified scoped seqs continuation; no forward run of this fixture has been performed."
     }
   ]
 }

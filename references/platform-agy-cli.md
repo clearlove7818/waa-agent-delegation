@@ -18,15 +18,35 @@ Session Agent selection and task-level subagent invocation are different operati
 
 ## Multi-subagent and active /swarm board surface
 
-- **Default private surface (`HARD_ISOLATED`)**: never start, add to, or probe `swarm` autonomously. Default to task-level private `invoke_subagent`, which supports parallel private contexts and, where exposed, `Workspace: "inherit" | "share" | "branch"` to separate `READ_ONLY_SHARED` (`inherit`) from `ISOLATED_WORKSPACE_CLONE` (`share` or `branch`). Inspect and integrate isolated workspace changes before teardown.
-- **Active `/swarm` board (user-activated only)**: use the `swarm` shared message board ONLY when the user explicitly activated `/swarm` in the session.
-  - `PARTITIONED_SHARD` and `PRODUCE_THEN_FALSIFY`: may reference completed board `#seq` reports directly during coordination or falsification handoff.
-  - `ISOLATED_BLIND`: prefer private `invoke_subagent` (`HARD_ISOLATED`) when available. If dispatched to board workers instead, send the blind roles in one wave using compact `R0` single-turn packets with explicit prohibitions against `read_board`, peer or broadcast mentions, and `swarm add`, and report `SOFT_SHARED_BOARD` (mark any post-submission wave non-blind and disclose any prior peer posts on the board).
-  - Board wakeup prefix mapping: when dispatching board workers under an active `/swarm` session, record any required board wakeup prefix in `mandatory_reply_prefix` and `mandatory_reply_prefix_source`, and place `ACCEPTED / <status>` (or the exact failure label) immediately after that prefix on line 1 per [protocol.md](protocol.md).
-  - Concurrent board writers: use `workspace: "share"` or `"branch"` for write isolation, and inspect, integrate, and verify worker output in the primary working copy before `kill` (which deletes isolated share or branch workspaces).
+### Default private surface (`HARD_ISOLATED`)
+
+- Never start, add to, or probe `swarm` autonomously. Default to task-level private `invoke_subagent`, which supports parallel private contexts and, where exposed, `Workspace: "inherit" | "share" | "branch"` to separate `READ_ONLY_SHARED` (`inherit`) from `ISOLATED_WORKSPACE_CLONE` (`share` or `branch`).
+- Inspect diffs and integrate verified isolated workspace changes before teardown.
+- **`K = 1` yield gate**: confirm primary-slot yield (emit at most one child call per turn and end the turn to wait for reactive wakeup) or fall back to `SOLO_FALLBACK` per [multi-subagent.md](multi-subagent.md).
+
+### Active `/swarm` board surface (user-activated only, `SOFT_SHARED_BOARD`)
+
+- **Activation & honest isolation grade**:
+  - Use `swarm` ONLY when the user explicitly activated `/swarm` in the session.
+  - Fresh board workers boot with only their own assignment brief, not prior board history, but the shared board remains accessible; always report board waves as `SOFT_SHARED_BOARD` and disclose any prior board posts.
+  - Mark any post-submission wave non-blind; `PARTITIONED_SHARD` and `PRODUCE_THEN_FALSIFY` may cite completed `#seq` reports directly.
+- **Universal `/swarm` worker packet fences (all topologies)**:
+  - In every board-worker packet, forbid worker calls to `swarm` (`add` including `fork`, `status`, `models`, `model`, `kill`, `title`), `run_workflow`, `invoke_subagent`, `read_board(status=true)`, and `swarm_wait(mentions_only=false)`—preventing recursive helper spawning, roster probing, unassigned work hunting, and worker-side `swarm{action:"model"}` retries that violate [multi-subagent.md](multi-subagent.md)'s `429` zero-retry circuit-breaker.
+  - Because `workspace: "inherit"` does not sandbox-disable write or command tools, enforce read-only bounds via explicit packet tool prohibitions plus coordinator diff/status verification.
+- **Single-turn `R0` blind waves vs two-stage scoped continuation**:
+  - *Single-turn blind waves (`ISOLATED_BLIND` and read-only shards)*: prefer private `invoke_subagent` (`HARD_ISOLATED`) when available; if dispatched to board workers, send one wave using compact `R0` single-turn packets **only when `R0`-eligible** (strictly read-only, zero-external-effect bounded `EXECUTION_SUBAGENT`), forbidding all `read_board` calls.
+  - *Two-stage handshakes and delta continuations on `/swarm`*: Agy `swarm_wait` wakes workers with **only a `#seq` pointer and no message body**, so a blanket `read_board` ban deadlocks Stage 2 while unscoped `read_board` (`since` or default) leaks peer posts. Require Stage-1 parking via `swarm_wait(since=<last-seen-seq>, mentions_only=true)` and authorize **strictly scoped `read_board(seqs=[<coordinator-wakeup-seq>])`** solely to read the coordinator's release or continuation post (forbidding unscoped `read_board`, `since`, `status=true`, and any non-release `seqs`).
+- **Board wakeup prefix, `[done]` suppression & mention-parser hygiene**:
+  - Record the coordinator wakeup mention (for example, `@coordinator `) in `mandatory_reply_prefix` (plus `mandatory_reply_prefix_source` in full packets, or parenthetically in `R0`), place `ACCEPTED`, `ACCEPTED / <status>`, or the exact failure label immediately after that prefix on line 1 per [protocol.md](protocol.md), and explicitly suppress Agy's built-in `<swarm_worker>` `[done]` tag and any user-facing persona prefix.
+  - Avoid bare `@` mention tokens (broadcast tags, peer names, group prefixes, or unquoted placeholders) inside packet or reply bodies—use plain prose (such as `"broadcast mentions"`) rather than literal `@` tokens, because backtick mention-parser suppression in `post_message` is unverified and unescaped tokens can error on placeholders or broadcast-wake parked or stopped workers.
+- **`K = 1` scheduling, concurrent writers & destructive `kill` teardown**:
+  - Under `K = 1`, dispatch at most one single-worker `swarm{action:"add"}` (`n=1`, omitting `tasks`) and immediately park the coordinator turn (`swarm_wait` or turn end) before the next dispatch.
+  - Isolate concurrent board writers with `workspace: "share"` or `"branch"`.
+  - Stop or tear down board workers via `swarm{action:"kill"}` (not `manage_subagents`); because `kill` permanently deletes `share`/`branch` workspaces, inspect, integrate, and verify workspace changes in the primary working copy before `kill` whenever safe (or disclose uninspected abort loss on emergency stop).
+  - Because `kill` does not terminate worker-spawned helpers, confirm `swarm{action:"status"}` shows zero orphaned helpers after teardown.
 
 ## Runtime failures
 
 - Missing task-level creation or continuation interface: `MISSING_CAPABILITY`.
 - Sandbox or approval denial: `PLATFORM_PERMISSION_BLOCKED`.
-- Available action outside current-task authorization: `CAPABILITY_OUT_OF_SCOPE`.
+- Available action outside Rules or current-task authorization: `CAPABILITY_OUT_OF_SCOPE`.

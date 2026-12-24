@@ -19,4 +19,4 @@ Use this map only when the active harness is Codex. Apply the shared dependency 
 
 - Missing creation or continuation interface: `MISSING_CAPABILITY`.
 - Sandbox or approval denial: `PLATFORM_PERMISSION_BLOCKED`.
-- Available action outside current-task authorization: `CAPABILITY_OUT_OF_SCOPE`.
+- Available action outside Rules or current-task authorization: `CAPABILITY_OUT_OF_SCOPE`.

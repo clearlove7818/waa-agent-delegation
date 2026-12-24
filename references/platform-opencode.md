@@ -19,4 +19,4 @@ Use this map only when the active harness is OpenCode. Apply the shared dependen
 
 - Missing active native subagent interface, selected Agent, or required resumable target identifier: `MISSING_CAPABILITY`.
 - Platform permission or approval denial: `PLATFORM_PERMISSION_BLOCKED`.
-- Available action outside current-task authorization: `CAPABILITY_OUT_OF_SCOPE`.
+- Available action outside Rules or current-task authorization: `CAPABILITY_OUT_OF_SCOPE`.

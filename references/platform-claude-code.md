@@ -21,4 +21,4 @@ Keep the packet self-contained because the executor has an independent context. 
 
 - Missing delegation or continuation interface: `MISSING_CAPABILITY`.
 - Platform permission or approval denial: `PLATFORM_PERMISSION_BLOCKED`.
-- Available action outside current-task authorization: `CAPABILITY_OUT_OF_SCOPE`.
+- Available action outside Rules or current-task authorization: `CAPABILITY_OUT_OF_SCOPE`.
